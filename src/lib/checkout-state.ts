@@ -26,6 +26,10 @@ export function clearDraft(key: string, draft?: CheckoutDraft | null) {
   sessionStorage.removeItem(prefix + key);
   if (draft?.orderId) sessionStorage.removeItem(prefix + "order." + draft.orderId);
 }
+/** Forgets the form draft of a paid order; the result page still reads the order record. */
+export function releaseDraft(slug: string) {
+  sessionStorage.removeItem(prefix + slug);
+}
 export function normalizePhone(value: string) {
   const digits = value.replace(/\D/g, "");
   if (!digits) return "";
@@ -33,7 +37,7 @@ export function normalizePhone(value: string) {
 }
 export function paymentState(p: Purchase): "paid" | "retry" | "closed" | "waiting" {
   if (p.order.status === "paid" && p.payment.status === "succeeded") return "paid";
-  if (["cancelled", "expired", "refunded"].includes(p.order.status)) return "closed";
+  if (["cancelled", "expired"].includes(p.order.status)) return "closed";
   // Unknown, pending and reconciliation states must never offer another charge.
   if (
     p.order.status === "pending_payment" &&
@@ -43,4 +47,12 @@ export function paymentState(p: Purchase): "paid" | "retry" | "closed" | "waitin
   )
     return "retry";
   return "waiting";
+}
+/** A closed order allows a new purchase only when no charge on it can still succeed. */
+export function canStartOver(p: Purchase) {
+  if (paymentState(p) !== "closed") return false;
+  return (
+    ["pending", "cancelled"].includes(p.payment.status) &&
+    ["failed", "cancelled"].includes(p.attempt.status)
+  );
 }
