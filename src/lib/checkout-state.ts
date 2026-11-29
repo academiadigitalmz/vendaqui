@@ -37,7 +37,7 @@ export function normalizePhone(value: string) {
 }
 export function paymentState(p: Purchase): "paid" | "retry" | "closed" | "waiting" {
   if (p.order.status === "paid" && p.payment.status === "succeeded") return "paid";
-  if (["cancelled", "expired", "refunded"].includes(p.order.status)) return "closed";
+  if (["cancelled", "expired"].includes(p.order.status)) return "closed";
   // Unknown, pending and reconciliation states must never offer another charge.
   if (
     p.order.status === "pending_payment" &&
@@ -51,9 +51,8 @@ export function paymentState(p: Purchase): "paid" | "retry" | "closed" | "waitin
 /** A closed order allows a new purchase only when no charge on it can still succeed. */
 export function canStartOver(p: Purchase) {
   if (paymentState(p) !== "closed") return false;
-  if (p.order.status === "refunded") return true;
   return (
-    ["pending", "failed", "cancelled", "expired"].includes(p.payment.status) &&
-    ["failed", "cancelled", "expired"].includes(p.attempt.status)
+    ["pending", "cancelled"].includes(p.payment.status) &&
+    ["failed", "cancelled"].includes(p.attempt.status)
   );
 }

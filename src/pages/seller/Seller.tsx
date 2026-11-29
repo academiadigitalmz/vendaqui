@@ -1939,10 +1939,7 @@ export function SellerFinance() {
               <Select
                 value={account.provider}
                 onValueChange={(provider) => setAccount((current) => ({ ...current, provider }))}
-                options={[
-                  ["mpesa", "M-Pesa"],
-                  ["emola", "e-Mola"],
-                ]}
+                options={[["mpesa", "M-Pesa"]]}
               />
             </Field>
             <Field label="Nome do titular">

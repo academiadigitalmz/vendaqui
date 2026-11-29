@@ -1039,7 +1039,8 @@ export function Payouts() {
       action: "approve" | "reject";
       reviewNotes: string;
     }) => api.backoffice.decidePayout(id, action, reviewNotes),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["backoffice", "payouts"] }),
+    // A refused repeat (409) means the list is out of date too.
+    onSettled: () => client.invalidateQueries({ queryKey: ["backoffice", "payouts"] }),
   });
   const decidePayout = async (payout: PayoutRequest, action: "approve" | "reject") => {
     const reviewNotes = await prompt({

@@ -27,7 +27,9 @@ const label = (method: string) => (method === "mpesa" ? "M-Pesa" : "e-Mola");
 const CHECKOUT_METHOD: WalletMethod = "mpesa";
 const checkoutToken = (draft?: CheckoutDraft | null) => draft?.token ?? draft?.key;
 // The server refused the request itself, so the buyer may correct it and send a new one.
-const isRejected = (e: unknown) => e instanceof HttpError && [400, 422].includes(e.status);
+// A status alone is not enough: other 404 and 409 codes leave a charge uncertain.
+const isRejected = (e: unknown, codes: string[]) =>
+  e instanceof HttpError && ([400, 422].includes(e.status) || codes.includes(e.body.code));
 const isOverdue = (order: CheckoutOrder) => new Date(order.expiresAt).getTime() <= Date.now();
 
 export default function Purchase() {
@@ -86,7 +88,7 @@ function PurchaseForm({ slug }: { slug: string }) {
         persist({ ...d, orderId: result.order.id, token: result.checkoutToken });
         return result;
       } catch (error) {
-        if (isRejected(error)) {
+        if (isRejected(error, ["seller_unavailable", "order_not_found"])) {
           clearDraft(slug, d);
           setDraft(null);
         }
@@ -135,7 +137,8 @@ function PurchaseForm({ slug }: { slug: string }) {
         await status.refetch();
         return result;
       } catch (error) {
-        if (isRejected(error)) persist({ ...draft, retry: undefined });
+        if (isRejected(error, ["order_not_payable"])) persist({ ...draft, retry: undefined });
+        await status.refetch();
         throw error;
       }
     },
@@ -428,7 +431,7 @@ export function ThankYou() {
   const draft = readDraft("order." + orderId);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
-  const [loginEmail, setLoginEmail] = useState(draft?.input.buyer?.email ?? "");
+  const buyerEmail = draft?.input.buyer?.email ?? session?.user.email;
   const [showClaim, setShowClaim] = useState(false);
   const q = useQuery({
     queryKey: ["checkout-order", orderId],
@@ -441,19 +444,25 @@ export function ThankYou() {
       if (paymentState(result) === "waiting") return isOverdue(result.order) ? 15000 : 2000;
       if (["closed", "retry"].includes(paymentState(result))) return false;
       return result.claimStatus === "pending_payment" ||
-        (result.claimStatus === "pending_identity" && result.claimMode === "existing_account")
+        (session &&
+          result.claimStatus === "pending_identity" &&
+          result.claimMode === "existing_account")
         ? 2000
         : false;
     },
   });
   const claim = useMutation({
     mutationFn: async () => {
-      const result = await api.checkout.claim(orderId, code, password, checkoutToken(draft));
-      if (!result.accessToken && q.data?.claimMode === "unverified_account") {
-        const authenticated = await api.checkout.login(loginEmail, password);
-        return { ...result, accessToken: authenticated.accessToken, user: authenticated.user };
-      }
-      return result;
+      const mode = q.data?.claimMode;
+      // An existing account must be signed in before the server accepts its code.
+      if (mode === "unverified_account" && !session)
+        signIn(await api.auth.login({ email: buyerEmail ?? "", password }));
+      return api.checkout.claim(
+        orderId,
+        code,
+        mode === "create_account" ? password : "",
+        checkoutToken(draft),
+      );
     },
     onSuccess: async (r) => {
       if (r.accessToken && r.user)
@@ -465,7 +474,19 @@ export function ThankYou() {
       await q.refetch();
     },
   });
+  const resend = useMutation({
+    mutationFn: () => api.checkout.resendClaim(orderId, checkoutToken(draft)),
+  });
+  const [cooling, setCooling] = useState(false);
+  useEffect(() => {
+    if (!resend.isSuccess) return;
+    // The server accepts one new code per minute.
+    setCooling(true);
+    const timer = setTimeout(() => setCooling(false), 60_000);
+    return () => clearTimeout(timer);
+  }, [resend.isSuccess, resend.submittedAt]);
   const autoAssociate =
+    !!session &&
     q.data &&
     paymentState(q.data) === "paid" &&
     q.data.claimStatus === "pending_identity" &&
@@ -488,6 +509,15 @@ export function ThankYou() {
   const paid = state === "paid";
   const linking = p.claimStatus === "pending_identity" && p.claimMode === "existing_account";
   const hasAccess = !p.claimStatus || p.claimStatus === "claimed" || (linking && claim.isSuccess);
+  const signInPath = `/entrar?next=${encodeURIComponent(`/obrigado/${orderId}`)}`;
+  const claimCode = claim.error instanceof HttpError ? claim.error.body.code : undefined;
+  const otherAccount = ["purchase_email_mismatch", "purchase_login_required"].includes(
+    claimCode ?? "",
+  ) ? (
+    <Btn s="sm" to={signInPath}>
+      Entrar com outra conta
+    </Btn>
+  ) : undefined;
   if (state === "waiting")
     return (
       <main className="co-wrap" style={{ paddingBlock: 32 }}>
@@ -547,7 +577,7 @@ export function ThankYou() {
             <p>
               {p.claimMode === "unverified_account" ? (
                 <>
-                  Enviámos um código para <strong>{draft?.input.buyer?.email ?? loginEmail}</strong>
+                  Enviámos um código para <strong>{buyerEmail ?? "o email usado na compra"}</strong>
                   . Confirme o email para concluir a sua conta e aceder à compra.
                 </>
               ) : (
@@ -582,16 +612,18 @@ export function ThankYou() {
                       autoComplete="one-time-code"
                     />
                   </Field>
-                  <Field label="Palavra-passe da conta" htmlFor="claim-password">
-                    <Input
-                      id="claim-password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      autoComplete="current-password"
-                    />
-                  </Field>
+                  {!session && (
+                    <Field label="Palavra-passe da conta" htmlFor="claim-password">
+                      <Input
+                        id="claim-password"
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        autoComplete="current-password"
+                      />
+                    </Field>
+                  )}
                   <Btn type="submit" v="primary" loading={claim.isPending}>
                     Confirmar e aceder
                   </Btn>
@@ -600,6 +632,7 @@ export function ThankYou() {
                       tone="danger"
                       title="Não foi possível confirmar a conta"
                       text={errorMessage(claim.error)}
+                      action={otherAccount}
                     />
                   )}
                 </form>
@@ -657,6 +690,30 @@ export function ThankYou() {
                 </form>
               </div>
             ))}
+          {p.claimMode && (
+            <div className="purchase-resend">
+              <Btn
+                v="link"
+                loading={resend.isPending}
+                disabled={cooling || resend.isPending}
+                onClick={() => resend.mutate()}
+              >
+                Reenviar código
+              </Btn>
+              {resend.isSuccess && (
+                <small role="status">
+                  Enviámos um novo código. Pode pedir outro daqui a um minuto.
+                </small>
+              )}
+              {resend.isError && (
+                <Alert
+                  tone="danger"
+                  title="Não foi possível reenviar o código"
+                  text={errorMessage(resend.error)}
+                />
+              )}
+            </div>
+          )}
           {!p.claimMode && (
             <div className="co-payment-wait" role="status" aria-label="A preparar confirmação">
               <span className="ad-spinner" />
@@ -664,7 +721,18 @@ export function ThankYou() {
           )}
         </section>
       )}
-      {linking && claim.isError && (
+      {linking && !session && (
+        <Alert
+          title="Inicie sessão para aceder à compra"
+          text="Já existe uma conta com este email. Entre nela para associar a compra."
+          action={
+            <Btn s="sm" to={signInPath}>
+              Iniciar sessão
+            </Btn>
+          }
+        />
+      )}
+      {linking && session && claim.isError && (
         <Alert
           tone="danger"
           title="Não foi possível associar a compra à sua conta"
@@ -674,16 +742,12 @@ export function ThankYou() {
               <Btn s="sm" onClick={() => claim.mutate()}>
                 Tentar novamente
               </Btn>
-              {!session && (
-                <Btn s="sm" to={`/entrar?next=${encodeURIComponent(`/obrigado/${orderId}`)}`}>
-                  Iniciar sessão
-                </Btn>
-              )}
+              {otherAccount}
             </>
           }
         />
       )}
-      {linking && !claim.isError && !claim.isSuccess && (
+      {linking && session && !claim.isError && !claim.isSuccess && (
         <div className="co-payment-wait" role="status">
           <span className="ad-spinner" />
           <p>A associar a compra à sua conta…</p>

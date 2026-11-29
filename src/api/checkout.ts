@@ -60,11 +60,7 @@ export interface BuyerIdentity {
   email: string;
   msisdn?: string;
 }
-export interface BuyerSession {
-  accessToken: string;
-  user: BuyerIdentity;
-}
-// The claim endpoint may serialize its domain user with PascalCase keys and internal fields.
+// Only the public identity fields are kept, whatever else a claim response carries.
 type RawIdentity = Partial<BuyerIdentity> & {
   ID?: string;
   Name?: string;
@@ -133,15 +129,12 @@ export const checkoutApi = {
       user: result.user ? publicIdentity(result.user) : undefined,
     };
   },
-  login: async (email: string, password: string): Promise<BuyerSession> => {
-    const result = await request<{ accessToken: string; user: RawIdentity }>(
+  /** Emails a new code for a paid purchase that still waits for its owner. */
+  resendClaim: (id: string, token?: string) =>
+    request<void>(
       "POST",
-      "/auth/login",
-      {
-        email,
-        password,
-      },
-    );
-    return { accessToken: result.accessToken, user: publicIdentity(result.user) };
-  },
+      `/checkout/orders/${encodeURIComponent(id)}/claim/resend`,
+      undefined,
+      checkoutHeaders(token),
+    ),
 };

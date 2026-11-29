@@ -54,6 +54,8 @@ const test = (name, fn) =>
       onCreate: null,
       onRetry: null,
       onClaim: null,
+      onResend: null,
+      resends: [],
     };
     api.ok = ok;
     api.fail = fail;
@@ -77,6 +79,10 @@ const test = (name, fn) =>
       if (path.endsWith("/payment-attempts")) {
         api.retries.push(call());
         return api.onRetry(route);
+      }
+      if (path.endsWith("/claim/resend")) {
+        api.resends.push(request.headers());
+        return api.onResend ? api.onResend(route) : route.fulfill({ status: 204, body: "" });
       }
       if (path.endsWith("/claim")) {
         api.claims.push(call());
@@ -229,19 +235,97 @@ await test("prazo ultrapassado avisa o comprador", async (t) => {
   await t.page.getByText("Ainda sem confirmação").waitFor({ timeout: 8000 });
 });
 
-await test("conta existente: falha visível, sem acesso até a associação resultar", async (t) => {
-  t.api.onClaim = (route) =>
-    t.api.fail(route, 401, "login_required", "Inicie sessão para continuar.");
+// Compra paga de um visitante, à espera de identidade.
+const paidAs = (t, claimMode) => {
   t.pay();
   t.api.purchase.claimStatus = "pending_identity";
-  t.api.purchase.claimMode = "existing_account";
+  t.api.purchase.claimMode = claimMode;
+};
+const signInFromPage = async (t) => {
+  await t.page.locator("#login-email").fill("buyer@example.com");
+  await t.page.locator("#login-password").fill("palavra-passe-longa");
+  await t.page.getByRole("button", { name: "Entrar", exact: true }).click();
+};
+const claimed = (t) => (route) => {
+  t.api.purchase.claimStatus = "claimed";
+  delete t.api.purchase.claimMode;
+  return t.api.ok(route, { order: t.api.purchase.order });
+};
+
+await test("conta existente: o visitante inicia sessão antes de qualquer associação", async (t) => {
+  paidAs(t, "existing_account");
+  t.api.onClaim = claimed(t);
   await t.buy();
-  await t.page.getByText("Inicie sessão para continuar.").waitFor();
+  await t.page.getByText("Inicie sessão para aceder à compra").waitFor();
+  assert.equal(t.api.claims.length, 0);
   assert.equal(await t.page.getByText("Aceder ao conteúdo").count(), 0);
-  await t.page.getByRole("link", { name: "Iniciar sessão" }).waitFor();
-  t.api.onClaim = (route) => t.api.ok(route, { order: t.api.purchase.order });
-  await t.page.getByRole("button", { name: "Tentar novamente" }).click();
+  await t.page.getByRole("link", { name: "Iniciar sessão" }).click();
+  await signInFromPage(t);
   await t.page.getByText("Aceder ao conteúdo").waitFor();
+  assert.deepEqual(t.api.claims[0].body, { code: "", password: "" });
+  assert.equal(t.api.claims[0].headers.authorization, "Bearer token");
+  assert.equal(t.api.claims[0].headers["checkout-token"], "checkout-token");
+});
+
+await test("conta errada: erro visível e opção de entrar com outra", async (t) => {
+  paidAs(t, "existing_account");
+  t.api.onClaim = (route) =>
+    t.api.fail(route, 403, "purchase_email_mismatch", "Use a conta do email da compra.");
+  await t.buy();
+  await t.page.getByRole("link", { name: "Iniciar sessão" }).click();
+  await signInFromPage(t);
+  await t.page.getByText("Use a conta do email da compra.").waitFor();
+  await t.page.getByRole("link", { name: "Entrar com outra conta" }).waitFor();
+  assert.equal(await t.page.getByText("Aceder ao conteúdo").count(), 0);
+});
+
+await test("conta não verificada: sessão primeiro, depois o código", async (t) => {
+  paidAs(t, "unverified_account");
+  t.api.onClaim = claimed(t);
+  await t.buy();
+  await t.page.getByRole("button", { name: "Introduzir código" }).click();
+  await t.page.locator("#claim-code").fill("123456");
+  await t.page.locator("#claim-password").fill("palavra-passe-longa");
+  await t.page.getByRole("button", { name: "Confirmar e aceder" }).click();
+  await t.page.getByText("Aceder ao conteúdo").waitFor();
+  assert.equal(t.api.claims.length, 1);
+  assert.deepEqual(t.api.claims[0].body, { code: "123456", password: "" });
+  assert.equal(t.api.claims[0].headers.authorization, "Bearer token");
+});
+
+await test("código expirado: pode pedir outro", async (t) => {
+  paidAs(t, "create_account");
+  t.api.onClaim = (route) => t.api.fail(route, 409, "claim_code_expired", "O código expirou.");
+  await t.buy();
+  await t.page.getByRole("button", { name: "Introduzir código" }).click();
+  await t.page.locator("#claim-code").fill("000000");
+  await t.page.locator("#claim-password").fill("palavra-passe-longa");
+  await t.page.getByRole("button", { name: "Criar conta e aceder" }).click();
+  await t.page.getByText("O código expirou.").waitFor();
+  const again = t.page.getByRole("button", { name: "Reenviar código" });
+  t.api.onResend = (route) => t.api.fail(route, 429, "too_many_attempts", "Aguarde um pouco.");
+  await again.click();
+  await t.page.getByText("Aguarde um pouco.").waitFor();
+  t.api.onResend = null;
+  await again.click();
+  await t.page.getByText("Enviámos um novo código.", { exact: false }).waitFor();
+  assert.equal(await again.isDisabled(), true);
+  assert.equal(t.api.resends.at(-1)["checkout-token"], "checkout-token");
+});
+
+await test("produto indisponível descarta o pedido; compra em curso conserva a chave", async (t) => {
+  t.api.onCreate = (route) =>
+    t.api.fail(route, 409, "purchase_in_progress", "Existe uma compra por resolver.");
+  await t.buy();
+  await t.page.getByText("Existe uma compra por resolver.").waitFor();
+  t.api.onCreate = (route) => t.api.fail(route, 409, "seller_unavailable", "Produto indisponível.");
+  await t.page.getByRole("button", { name: "Retomar pedido" }).click();
+  await t.page.getByText("Produto indisponível.").waitFor();
+  await t.page.getByRole("button", { name: /Comprar agora/ }).waitFor();
+  assert.equal(
+    t.api.creates[0].headers["idempotency-key"],
+    t.api.creates[1].headers["idempotency-key"],
+  );
 });
 
 await test("o parâmetro next não leva para fora do site", async (t) => {
