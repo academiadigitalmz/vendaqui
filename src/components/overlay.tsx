@@ -31,26 +31,26 @@ export function Modal({
   useEscape(noClose ? () => {} : onClose);
   return (
     <div
-      className="ad-overlay"
+      className="ds-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget && !noClose) onClose();
       }}
     >
       <div
-        className={`ad-modal ad-modal-${size}`}
+        className={`ds-modal ds-modal-${size}`}
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
       >
-        <div className="ad-modal-head">
+        <div className="ds-modal-head">
           <div>
-            <h2 className="ad-modal-title">{title}</h2>
-            {desc ? <p className="ad-modal-desc">{desc}</p> : null}
+            <h2 className="ds-modal-title">{title}</h2>
+            {desc ? <p className="ds-modal-desc">{desc}</p> : null}
           </div>
           {noClose ? null : <IconBtn icon="x" label="Fechar" onClick={onClose} />}
         </div>
-        <div className="ad-modal-body">{children}</div>
-        {foot ? <div className="ad-modal-foot">{foot}</div> : null}
+        <div className="ds-modal-body">{children}</div>
+        {foot ? <div className="ds-modal-foot">{foot}</div> : null}
       </div>
     </div>
   );
@@ -83,7 +83,7 @@ export function Drawer({
             <span className="faint" style={{ fontSize: 12 }}>
               {over}
             </span>
-            <h2 className="ad-modal-title">{title}</h2>
+            <h2 className="ds-modal-title">{title}</h2>
             {sub}
           </div>
           <IconBtn icon="x" label="Fechar" onClick={onClose} />

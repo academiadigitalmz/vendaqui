@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/api/endpoints";
 import { HttpError } from "@/api/http";
@@ -158,12 +158,10 @@ export function Login() {
           Entrar
         </Btn>
         <div className="auth-links">
-          <p>
-            Ainda não tem conta? <Link to="/criar-conta">Criar conta</Link>
-          </p>
-          <p>
-            É membro da equipa VendAqui? <Link to="/admin/entrar">Entrar no backoffice</Link>
-          </p>
+          <p>Ainda não tem conta?</p>
+          <Btn to="/criar-conta" v="soft" s="lg" block>
+            Criar conta
+          </Btn>
         </div>
       </form>
     </AuthFrame>
@@ -264,9 +262,10 @@ export function Register() {
           Criar conta
         </Btn>
         <div className="auth-links">
-          <p>
-            Já tem conta? <Link to="/entrar">Entrar</Link>
-          </p>
+          <p>Já tem conta?</p>
+          <Btn to="/entrar" v="soft" s="lg" block>
+            Entrar
+          </Btn>
         </div>
       </form>
     </AuthFrame>
@@ -333,9 +332,9 @@ export function AdminLogin() {
           Entrar no backoffice
         </Btn>
         <div className="auth-links">
-          <p>
-            <Link to="/entrar">Voltar ao login público</Link>
-          </p>
+          <Btn to="/entrar" v="ghost" block>
+            Voltar ao login público
+          </Btn>
         </div>
       </form>
     </AuthFrame>

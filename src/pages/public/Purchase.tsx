@@ -413,7 +413,7 @@ function PaymentWait({ order }: { order: CheckoutOrder }) {
   const overdue = isOverdue(order);
   return (
     <div className="co-payment-wait" role="status">
-      <span className="ad-spinner" />
+      <span className="ds-spinner" />
       <strong>{overdue ? "Ainda sem confirmação" : "A confirmar o pagamento"}</strong>
       <p>
         {overdue
@@ -716,7 +716,7 @@ export function ThankYou() {
           )}
           {!p.claimMode && (
             <div className="co-payment-wait" role="status" aria-label="A preparar confirmação">
-              <span className="ad-spinner" />
+              <span className="ds-spinner" />
             </div>
           )}
         </section>
@@ -749,7 +749,7 @@ export function ThankYou() {
       )}
       {linking && session && !claim.isError && !claim.isSuccess && (
         <div className="co-payment-wait" role="status">
-          <span className="ad-spinner" />
+          <span className="ds-spinner" />
           <p>A associar a compra à sua conta…</p>
         </div>
       )}
@@ -762,7 +762,7 @@ export function ThankYou() {
       )}
       {p.claimStatus === "pending_payment" && (
         <div className="co-payment-wait" role="status" aria-label="A preparar acesso">
-          <span className="ad-spinner" />
+          <span className="ds-spinner" />
         </div>
       )}
       {hasAccess && (

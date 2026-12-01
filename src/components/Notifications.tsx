@@ -169,7 +169,7 @@ export function NotificationBell({
           <div className="notification-popover-list">
             {recent.isPending && (
               <div className="notification-loading">
-                <span className="ad-spinner" />
+                <span className="ds-spinner" />
               </div>
             )}
             {recent.isError && (
@@ -228,7 +228,7 @@ export function NotificationsPage({
   if (query.isPending)
     return (
       <div className="notification-page-loading">
-        <span className="ad-spinner" />
+        <span className="ds-spinner" />
       </div>
     );
   if (query.isError) return <ErrorState error={query.error} retry={() => query.refetch()} />;

@@ -277,16 +277,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {dialog && <AppDialog dialog={dialog} close={() => setDialog(null)} />}
       <div className="vq-toasts" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={`ad-toast ad-tone-${t.tone} ${t.className || ""}`}>
-            <span className="ad-toast-icon">
+          <div key={t.id} className={`ds-toast ds-tone-${t.tone} ${t.className || ""}`}>
+            <span className="ds-toast-icon">
               <Icon name={t.icon} size={16} />
             </span>
-            <div className="ad-toast-body">
+            <div className="ds-toast-body">
               <b>{t.title}</b>
               {t.text ? <span>{t.text}</span> : null}
             </div>
             <button
-              className="ad-iconbtn ad-iconbtn-sm ad-btn-ghost"
+              className="ds-iconbtn ds-iconbtn-sm ds-btn-ghost"
               aria-label="Fechar"
               onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}
             >
@@ -325,14 +325,14 @@ function AppDialog({ dialog, close }: { dialog: DialogState; close: () => void }
   }, []);
   return (
     <div
-      className="ad-overlay"
+      className="ds-overlay"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) cancel();
       }}
     >
       <form
-        className="ad-modal ad-modal-sm"
+        className="ds-modal ds-modal-sm"
         role="dialog"
         aria-modal="true"
         aria-labelledby="app-dialog-title"
@@ -341,18 +341,18 @@ function AppDialog({ dialog, close }: { dialog: DialogState; close: () => void }
           submit();
         }}
       >
-        <div className="ad-modal-head">
+        <div className="ds-modal-head">
           <div>
-            <h2 id="app-dialog-title" className="ad-modal-title">
+            <h2 id="app-dialog-title" className="ds-modal-title">
               {dialog.title}
             </h2>
-            {dialog.message && <p className="ad-modal-desc">{dialog.message}</p>}
+            {dialog.message && <p className="ds-modal-desc">{dialog.message}</p>}
           </div>
         </div>
         {dialog.kind === "prompt" && (
-          <div className="ad-modal-body">
-            <label className="ad-field">
-              <span className="ad-label">{dialog.label ?? "Motivo"}</span>
+          <div className="ds-modal-body">
+            <label className="ds-field">
+              <span className="ds-label">{dialog.label ?? "Motivo"}</span>
               {dialog.multiline ? (
                 <Textarea
                   autoFocus
@@ -372,7 +372,7 @@ function AppDialog({ dialog, close }: { dialog: DialogState; close: () => void }
             </label>
           </div>
         )}
-        <div className="ad-modal-foot">
+        <div className="ds-modal-foot">
           <Btn onClick={cancel}>Cancelar</Btn>
           <Btn
             type="submit"
