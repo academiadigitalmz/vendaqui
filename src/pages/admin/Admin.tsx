@@ -149,7 +149,7 @@ export function Overview() {
         title="Encomendas recentes"
         flush
         aside={
-          <Link className="ad-link" to="/admin/encomendas">
+          <Link className="ds-link" to="/admin/encomendas">
             Ver todas
           </Link>
         }
@@ -501,8 +501,8 @@ function KycReview({ id, onClose }: { id: string; onClose: () => void }) {
               text="Abra cada documento antes de tomar uma decisão."
             />
           )}
-          <label className="ad-field">
-            <span className="ad-label">Notas da análise</span>
+          <label className="ds-field">
+            <span className="ds-label">Notas da análise</span>
             <Textarea
               value={reviewNotes}
               onChange={(event) => setReviewNotes(event.target.value)}
@@ -793,8 +793,8 @@ function ProductReview({ id, onClose }: { id: string; onClose: () => void }) {
               label="Confirmo que revi os dados, a descrição, o preço e a estrutura do conteúdo."
             />
           </div>
-          <label className="ad-field">
-            <span className="ad-label">
+          <label className="ds-field">
+            <span className="ds-label">
               Notas da revisão <span className="faint">(opcional)</span>
             </span>
             <Textarea
@@ -939,10 +939,10 @@ export function Orders() {
         title="Encomendas"
         desc="Acompanhamento operacional das compras realizadas na plataforma."
       />
-      <div className="ad-filterbar">
+      <div className="ds-filterbar">
         <Input
           icon="search"
-          wrapClass="ad-search"
+          wrapClass="ds-search"
           placeholder="Número da encomenda"
           value={orderNumber}
           onChange={(event) => setOrderNumber(event.target.value)}
@@ -961,7 +961,7 @@ export function Orders() {
             ["cancelled", "Cancelada"],
           ]}
         />
-        <span className="ad-filterbar-count">
+        <span className="ds-filterbar-count">
           {query.data.total} encomenda{query.data.total === 1 ? "" : "s"}
         </span>
       </div>

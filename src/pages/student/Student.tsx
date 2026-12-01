@@ -48,9 +48,9 @@ export function Library() {
                       </span>
                       <strong>{item.progressPercent}%</strong>
                     </div>
-                    <div className="ad-progress-track">
+                    <div className="ds-progress-track">
                       <div
-                        className="ad-progress-fill"
+                        className="ds-progress-fill"
                         style={{ width: `${item.progressPercent}%` }}
                       />
                     </div>

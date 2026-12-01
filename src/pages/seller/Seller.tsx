@@ -1597,14 +1597,14 @@ export function SellerOrders() {
           hint="Últimos 30 dias · já sem taxas"
         />
       </div>
-      <div className="ad-filterbar sales-filterbar">
+      <div className="ds-filterbar sales-filterbar">
         <Select
           aria-label="Filtrar vendas por estado"
           value={status}
           onChange={(event) => setStatus(event.target.value)}
           options={sellerOrderStatuses}
         />
-        <span className="ad-filterbar-count">
+        <span className="ds-filterbar-count">
           {orders.data!.total} {orders.data!.total === 1 ? "venda" : "vendas"}
         </span>
       </div>

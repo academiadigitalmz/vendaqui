@@ -1,4 +1,4 @@
-/** Componentes do Design System em React. As classes ad-* vêm de src/styles/components.css. */
+/** Componentes do Design System em React. As classes ds-* vêm de src/styles/components.css. */
 import {
   useEffect,
   useId,
@@ -57,11 +57,11 @@ export function Btn({
   type = "button",
   ...rest
 }: BtnProps) {
-  const cls = `ad-btn ad-btn-${v} ad-btn-${s} ${block ? "ad-btn-block" : ""} ${className}`;
+  const cls = `ds-btn ds-btn-${v} ds-btn-${s} ${block ? "ds-btn-block" : ""} ${className}`;
   const inner = (
     <>
       {loading ? (
-        <span className="ad-spinner" style={{ width: 16, height: 16 }} />
+        <span className="ds-spinner" style={{ width: 16, height: 16 }} />
       ) : icon ? (
         <Icon name={icon} size={s === "sm" ? 16 : 18} />
       ) : null}
@@ -97,13 +97,13 @@ export function IconBtn({
   return (
     <button
       type="button"
-      className={`ad-iconbtn ad-iconbtn-${s} ad-btn-${v} ${className}`}
+      className={`ds-iconbtn ds-iconbtn-${s} ds-btn-${v} ${className}`}
       aria-label={label}
       title={label}
       {...rest}
     >
       <Icon name={icon} size={s === "sm" ? 16 : 18} />
-      {badge ? <span className="ad-count ad-iconbtn-badge">{badge}</span> : null}
+      {badge ? <span className="ds-count ds-iconbtn-badge">{badge}</span> : null}
     </button>
   );
 }
@@ -121,8 +121,8 @@ export const Badge = ({
   s?: "sm" | "md";
   dot?: boolean;
 }) => (
-  <span className={`ad-badge ad-badge-${v} ad-badge-${s} ad-tone-${tone}`}>
-    {dot ? <span className="ad-badge-dot" /> : null}
+  <span className={`ds-badge ds-badge-${v} ds-badge-${s} ds-tone-${tone}`}>
+    {dot ? <span className="ds-badge-dot" /> : null}
     {children}
   </span>
 );
@@ -138,7 +138,7 @@ export const Tile = ({
   s?: "sm" | "md" | "lg";
   v?: "soft" | "solid";
 }) => (
-  <span className={`ad-tile ad-tile-${v} ad-tile-${s} ad-tone-${tone}`}>
+  <span className={`ds-tile ds-tile-${v} ds-tile-${s} ds-tone-${tone}`}>
     <Icon name={icon} size={s === "sm" ? 16 : s === "lg" ? 24 : 20} />
   </span>
 );
@@ -149,7 +149,7 @@ export const Avatar = ({
 }: {
   name: string;
   s?: "xs" | "sm" | "md" | "lg" | "xl";
-}) => <span className={`ad-avatar ad-avatar-${s}`}>{initials(name)}</span>;
+}) => <span className={`ds-avatar ds-avatar-${s}`}>{initials(name)}</span>;
 
 export function Field({
   label,
@@ -169,15 +169,15 @@ export function Field({
   htmlFor?: string;
 }) {
   return (
-    <div className={`ad-field ${className}`}>
+    <div className={`ds-field ${className}`}>
       {label ? (
-        <div className="ad-field-top">
-          <label className="ad-label" htmlFor={htmlFor}>
+        <div className="ds-field-top">
+          <label className="ds-label" htmlFor={htmlFor}>
             {label}
             {req ? (
               <>
                 {" "}
-                <span className="ad-req">*</span>
+                <span className="ds-req">*</span>
               </>
             ) : null}
           </label>
@@ -185,7 +185,7 @@ export function Field({
         </div>
       ) : null}
       {children}
-      {help ? <span className="ad-helper">{help}</span> : null}
+      {help ? <span className="ds-helper">{help}</span> : null}
     </div>
   );
 }
@@ -199,9 +199,9 @@ interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" 
 }
 export function Input({ s = "md", icon, prefix, suffix, wrapClass = "", ...rest }: InputProps) {
   return (
-    <div className={`ad-input ad-input-${s} ${wrapClass}`}>
+    <div className={`ds-input ds-input-${s} ${wrapClass}`}>
       {icon ? (
-        <span className="ad-input-icon">
+        <span className="ds-input-icon">
           <Icon name={icon} size={16} />
         </span>
       ) : null}
@@ -215,7 +215,7 @@ export function Input({ s = "md", icon, prefix, suffix, wrapClass = "", ...rest 
     </div>
   );
 }
-export const SearchInput = (p: InputProps) => <Input icon="search" wrapClass="ad-search" {...p} />;
+export const SearchInput = (p: InputProps) => <Input icon="search" wrapClass="ds-search" {...p} />;
 
 type SelectProps = {
   options: (string | [string, string])[];
@@ -339,17 +339,17 @@ export function Select({
   return (
     <div
       ref={root}
-      className={`ad-input ad-input-${s} ad-select ${open ? "is-open" : ""} ${disabled ? "is-disabled" : ""} ${className}`}
+      className={`ds-input ds-input-${s} ds-select ${open ? "is-open" : ""} ${disabled ? "is-disabled" : ""} ${className}`}
     >
       {icon ? (
-        <span className="ad-input-icon">
+        <span className="ds-input-icon">
           <Icon name={icon} size={16} />
         </span>
       ) : null}
       <button
         id={controlId}
         type="button"
-        className="ad-select-trigger"
+        className="ds-select-trigger"
         disabled={disabled}
         aria-haspopup="listbox"
         aria-controls={menuId}
@@ -377,7 +377,7 @@ export function Select({
           <div
             ref={menu}
             id={menuId}
-            className="ad-select-menu ad-select-menu-portal"
+            className="ds-select-menu ds-select-menu-portal"
             style={menuPosition}
             role="listbox"
             aria-labelledby={controlId}
@@ -387,7 +387,7 @@ export function Select({
                 type="button"
                 role="option"
                 aria-selected={optionValue === selectedValue}
-                className={`ad-select-option ${optionValue === selectedValue ? "is-selected" : ""}`}
+                className={`ds-select-option ${optionValue === selectedValue ? "is-selected" : ""}`}
                 key={optionValue}
                 onClick={() => choose(optionValue)}
               >
@@ -406,7 +406,7 @@ export const Textarea = ({
   rows = 3,
   ...rest
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => (
-  <div className="ad-input ad-textarea">
+  <div className="ds-input ds-textarea">
     <textarea rows={rows} {...rest} />
   </div>
 );
@@ -498,7 +498,7 @@ export function FileUpload({
     <input
       ref={input}
       id={inputId}
-      className="ad-upload-input"
+      className="ds-upload-input"
       type="file"
       accept={accept}
       disabled={disabled || uploading}
@@ -508,11 +508,11 @@ export function FileUpload({
   );
 
   return (
-    <div className="ad-upload" onPaste={paste}>
+    <div className="ds-upload" onPaste={paste}>
       {hiddenInput}
       {!value ? (
         <label
-          className={`ad-upload-zone ${dragging ? "is-dragging" : ""} ${error ? "is-error" : ""} ${disabled ? "is-disabled" : ""}`}
+          className={`ds-upload-zone ${dragging ? "is-dragging" : ""} ${error ? "is-error" : ""} ${disabled ? "is-disabled" : ""}`}
           htmlFor={inputId}
           tabIndex={disabled ? -1 : 0}
           aria-label={`Escolher ficheiro. ${hint}`}
@@ -545,25 +545,25 @@ export function FileUpload({
             if (!disabled) selectFile(event.dataTransfer.files[0]);
           }}
         >
-          <span className="ad-upload-mark">
+          <span className="ds-upload-mark">
             <Icon name="upload" size={18} />
           </span>
-          <span className="ad-upload-copy">
+          <span className="ds-upload-copy">
             <strong>Arraste o ficheiro para aqui</strong>
             <span>ou clique para escolher · também pode colar</span>
           </span>
-          <span className="ad-upload-hint">{hint}</span>
+          <span className="ds-upload-hint">{hint}</span>
         </label>
       ) : (
-        <div className={`ad-upload-file ${uploading ? "is-uploading" : ""}`}>
+        <div className={`ds-upload-file ${uploading ? "is-uploading" : ""}`}>
           {preview ? (
-            <img className="ad-upload-preview" src={preview} alt="Pré-visualização do ficheiro" />
+            <img className="ds-upload-preview" src={preview} alt="Pré-visualização do ficheiro" />
           ) : (
-            <span className="ad-upload-type">
+            <span className="ds-upload-type">
               {value.name.split(".").pop()?.slice(0, 5).toUpperCase() || "FILE"}
             </span>
           )}
-          <span className="ad-upload-meta">
+          <span className="ds-upload-meta">
             <strong title={value.name}>{value.name}</strong>
             <span>
               {readableFileSize(value.size)}
@@ -574,9 +574,9 @@ export function FileUpload({
                   : " · Pronto para enviar"}
             </span>
           </span>
-          <span className="ad-upload-actions">
+          <span className="ds-upload-actions">
             <label
-              className="ad-upload-action"
+              className="ds-upload-action"
               htmlFor={inputId}
               aria-disabled={disabled || uploading}
               onClick={() => {
@@ -587,7 +587,7 @@ export function FileUpload({
             </label>
             <button
               type="button"
-              className="ad-upload-action is-danger"
+              className="ds-upload-action is-danger"
               onClick={remove}
               disabled={disabled || uploading}
             >
@@ -596,7 +596,7 @@ export function FileUpload({
           </span>
           {progress != null ? (
             <span
-              className="ad-upload-progress"
+              className="ds-upload-progress"
               aria-label={`Progresso do upload: ${Math.round(progress)}%`}
             >
               <i style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
@@ -605,7 +605,7 @@ export function FileUpload({
         </div>
       )}
       {error ? (
-        <span className="ad-upload-error" role="alert">
+        <span className="ds-upload-error" role="alert">
           {error}
         </span>
       ) : null}
@@ -629,7 +629,7 @@ export function Switch({
   return (
     <button
       type="button"
-      className="ad-switch-track"
+      className="ds-switch-track"
       role="switch"
       aria-checked={on}
       aria-label={label}
@@ -638,7 +638,7 @@ export function Switch({
         onChange?.(!on);
       }}
     >
-      <span className="ad-switch-thumb" />
+      <span className="ds-switch-thumb" />
     </button>
   );
 }
@@ -655,17 +655,17 @@ export function Checkbox({
   onChange?: (v: boolean) => void;
 }) {
   return (
-    <label className="ad-check">
+    <label className="ds-check">
       <input
         type="checkbox"
         defaultChecked={defaultChecked}
         checked={checked}
         onChange={(e) => onChange?.(e.target.checked)}
       />
-      <span className="ad-check-box">
+      <span className="ds-check-box">
         <Icon name="check" size={12} />
       </span>
-      <span className="ad-check-label">{label}</span>
+      <span className="ds-check-label">{label}</span>
     </label>
   );
 }
@@ -682,18 +682,18 @@ export function Tabs<K extends string>({
   kind?: "underline" | "pill" | "segmented";
 }) {
   return (
-    <div className={`ad-tabs ad-tabs-${kind}`} role="tablist">
+    <div className={`ds-tabs ds-tabs-${kind}`} role="tablist">
       {items.map(([k, l, c]) => (
         <button
           key={k}
           type="button"
-          className={`ad-tab ${k === value ? "is-active" : ""}`}
+          className={`ds-tab ${k === value ? "is-active" : ""}`}
           role="tab"
           aria-selected={k === value}
           onClick={() => onChange(k)}
         >
           {l}
-          {c != null ? <span className="ad-tab-count">{c}</span> : null}
+          {c != null ? <span className="ds-tab-count">{c}</span> : null}
         </button>
       ))}
     </div>
@@ -720,18 +720,18 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`ad-card ${className}`}>
+    <section className={`ds-card ${className}`}>
       {title ? (
-        <header className="ad-card-head">
-          <div className="ad-card-title">
+        <header className="ds-card-head">
+          <div className="ds-card-title">
             {icon ? <Tile icon={icon} tone={tone} s="sm" /> : null}
             <h3>{title}</h3>
           </div>
           {aside}
         </header>
       ) : null}
-      <div className={`ad-card-body ${flush ? "" : "is-padded"}`}>{children}</div>
-      {foot ? <footer className="ad-card-foot">{foot}</footer> : null}
+      <div className={`ds-card-body ${flush ? "" : "is-padded"}`}>{children}</div>
+      {foot ? <footer className="ds-card-foot">{foot}</footer> : null}
     </section>
   );
 }
@@ -748,13 +748,13 @@ export function PageHead({
   over?: ReactNode;
 }) {
   return (
-    <div className="ad-pagehead">
+    <div className="ds-pagehead">
       <div>
-        {over ? <div className="ad-overline">{over}</div> : null}
-        <h1 className="ad-pagehead-title">{title}</h1>
-        {desc ? <p className="ad-pagehead-desc">{desc}</p> : null}
+        {over ? <div className="ds-overline">{over}</div> : null}
+        <h1 className="ds-pagehead-title">{title}</h1>
+        {desc ? <p className="ds-pagehead-desc">{desc}</p> : null}
       </div>
-      {actions ? <div className="ad-pagehead-actions">{actions}</div> : null}
+      {actions ? <div className="ds-pagehead-actions">{actions}</div> : null}
     </div>
   );
 }
@@ -816,14 +816,14 @@ export function Alert({
   action?: ReactNode;
 }) {
   return (
-    <div className={`ad-alert ad-tone-${tone}`} role="status">
-      <span className="ad-alert-icon">
+    <div className={`ds-alert ds-tone-${tone}`} role="status">
+      <span className="ds-alert-icon">
         <Icon name={icon} size={20} />
       </span>
-      <div className="ad-alert-body">
-        <span className="ad-alert-title">{title}</span>
-        {text ? <span className="ad-alert-text">{text}</span> : null}
-        {action ? <div className="ad-alert-action">{action}</div> : null}
+      <div className="ds-alert-body">
+        <span className="ds-alert-title">{title}</span>
+        {text ? <span className="ds-alert-text">{text}</span> : null}
+        {action ? <div className="ds-alert-action">{action}</div> : null}
       </div>
     </div>
   );
@@ -840,13 +840,13 @@ export const Empty = ({
   desc?: ReactNode;
   action?: ReactNode;
 }) => (
-  <div className="ad-empty">
-    <span className="ad-empty-icon">
+  <div className="ds-empty">
+    <span className="ds-empty-icon">
       <Icon name={icon} size={22} />
     </span>
-    <span className="ad-empty-title">{title}</span>
-    {desc ? <span className="ad-empty-desc">{desc}</span> : null}
-    {action ? <div className="ad-empty-action">{action}</div> : null}
+    <span className="ds-empty-title">{title}</span>
+    {desc ? <span className="ds-empty-desc">{desc}</span> : null}
+    {action ? <div className="ds-empty-action">{action}</div> : null}
   </div>
 );
 
@@ -857,16 +857,16 @@ export function Pager({ total, per = 10 }: { total: number; per?: number }) {
       <span>
         A mostrar 1–{Math.min(per, total)} de {int(total)}
       </span>
-      <nav className="ad-pagination" aria-label="Paginação">
-        <button className="ad-page" aria-label="Anterior">
+      <nav className="ds-pagination" aria-label="Paginação">
+        <button className="ds-page" aria-label="Anterior">
           <Icon name="left" size={16} />
         </button>
-        <button className="ad-page is-active">1</button>
-        <button className="ad-page">2</button>
-        <button className="ad-page">3</button>
-        <span className="ad-page-gap">…</span>
-        <button className="ad-page">{last}</button>
-        <button className="ad-page" aria-label="Seguinte">
+        <button className="ds-page is-active">1</button>
+        <button className="ds-page">2</button>
+        <button className="ds-page">3</button>
+        <span className="ds-page-gap">…</span>
+        <button className="ds-page">{last}</button>
+        <button className="ds-page" aria-label="Seguinte">
           <Icon name="right" size={16} />
         </button>
       </nav>
@@ -901,8 +901,8 @@ export function Table<R>({
 }) {
   return (
     <>
-      <div className="ad-table-wrap">
-        <table className={`ad-table ${dense ? "is-dense" : ""} ${className}`}>
+      <div className="ds-table-wrap">
+        <table className={`ds-table ${dense ? "is-dense" : ""} ${className}`}>
           <thead>
             <tr>
               {cols.map((c, i) => (
@@ -1046,7 +1046,7 @@ export function Timeline({
   return (
     <ol className="timeline">
       {items.map((it, i) => (
-        <li key={i} className={`ad-tone-${it.tone}`}>
+        <li key={i} className={`ds-tone-${it.tone}`}>
           <span className="tl-dot">
             <Icon name={it.icon} size={13} />
           </span>
@@ -1061,7 +1061,7 @@ export function Timeline({
 }
 
 export function Skeleton({ h = 120 }: { h?: number }) {
-  return <div className="ad-skel" style={{ height: h, borderRadius: 16 }} />;
+  return <div className="ds-skel" style={{ height: h, borderRadius: 16 }} />;
 }
 export function Loading({ rows = 3 }: { rows?: number }) {
   return (

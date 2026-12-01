@@ -5,37 +5,37 @@ body {
 }
 
 /* botões: gradiente verde com texto verde-escuro */
-.ad-btn,
-.ad-iconbtn {
+.ds-btn,
+.ds-iconbtn {
   font-weight: 500;
 }
-.ad-btn-primary {
+.ds-btn-primary {
   background: linear-gradient(var(--ck-green-hi), var(--ck-green));
   color: var(--ck-on-green);
   border-color: rgba(147, 243, 164, 0.3);
   box-shadow: none;
 }
-.ad-btn-primary:hover:not(:disabled) {
+.ds-btn-primary:hover:not(:disabled) {
   background: linear-gradient(#72e386, #4ad463);
   box-shadow: var(--shadow-primary);
 }
-.ad-btn-secondary {
+.ds-btn-secondary {
   box-shadow: none;
 }
-.ad-btn-soft {
+.ds-btn-soft {
   background: var(--primary-soft);
   color: var(--primary-text);
 }
-.ad-btn-lg {
+.ds-btn-lg {
   border-radius: 100px;
   font-weight: 500;
 }
-.ad-count,
-.ad-switch-track[aria-checked="true"] {
+.ds-count,
+.ds-switch-track[aria-checked="true"] {
   background: var(--ck-green);
   color: var(--ck-on-green);
 }
-.ad-check input:checked + .ad-check-box {
+.ds-check input:checked + .ds-check-box {
   background: var(--ck-green);
   border-color: var(--ck-green);
   color: var(--ck-on-green);
@@ -54,29 +54,29 @@ body {
 }
 
 /* cartões ao estilo Minimal: sombra, sem contorno no claro */
-.ad-card,
+.ds-card,
 .kpi,
 .pcard,
 .intg,
 .plan,
-.ad-stat {
+.ds-stat {
   border-color: var(--card-border);
   box-shadow: none;
   border-radius: 16px;
 }
-.ad-card-head {
+.ds-card-head {
   border-bottom: 0;
   padding: 20px 24px 4px;
 }
-.ad-card-title h3 {
+.ds-card-title h3 {
   font-size: 17px;
   font-weight: 500;
   letter-spacing: 0;
 }
-.ad-card-body.is-padded {
+.ds-card-body.is-padded {
   padding: 16px 24px 24px;
 }
-.ad-card-foot {
+.ds-card-foot {
   background: transparent;
   border-top: 1px dashed var(--border);
   padding: 14px 24px;
@@ -94,7 +94,7 @@ body {
   font-size: 28px;
   letter-spacing: -0.01em;
 }
-.ad-tile-soft.ad-tone-primary {
+.ds-tile-soft.ds-tone-primary {
   background: var(--primary-soft);
   color: var(--primary-text);
 }
@@ -102,7 +102,7 @@ body {
   background: transparent !important;
   padding: 0;
 }
-.ad-pagehead-title {
+.ds-pagehead-title {
   font-size: 26px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -115,28 +115,28 @@ body {
 }
 
 /* etiquetas */
-.ad-badge {
+.ds-badge {
   border-radius: 6px;
   font-weight: 500;
 }
-.ad-badge-sm {
+.ds-badge-sm {
   height: 22px;
   padding: 0 8px;
   font-size: 11.5px;
   letter-spacing: 0;
 }
-.ad-badge-dot {
+.ds-badge-dot {
   display: none;
 }
 
 /* tabelas com divisórias tracejadas */
-.ad-table-wrap {
+.ds-table-wrap {
   border-radius: 16px;
 }
-.ad-card .ad-table-wrap {
+.ds-card .ds-table-wrap {
   border-radius: 0;
 }
-.ad-table th {
+.ds-table th {
   background: var(--surface-subtle);
   color: var(--text-secondary);
   font-weight: 500;
@@ -144,70 +144,70 @@ body {
   height: 48px;
   border-bottom: 0;
 }
-.ad-table td {
+.ds-table td {
   border-bottom: 1px dashed var(--border);
   padding-top: 14px;
   padding-bottom: 14px;
 }
-.ad-table.is-dense td {
+.ds-table.is-dense td {
   padding-top: 10px;
   padding-bottom: 10px;
 }
-.ad-table tbody tr:hover td {
+.ds-table tbody tr:hover td {
   background: var(--surface-hover);
 }
 .tbl-foot {
   border-top: 0;
 }
-.ad-page.is-active {
+.ds-page.is-active {
   background: var(--text);
   color: var(--surface);
   border-color: transparent;
 }
 
 /* campos */
-.ad-input {
+.ds-input {
   border-radius: 8px;
   box-shadow: none;
   border-color: color-mix(in srgb, var(--border-strong) 45%, transparent);
 }
-.ad-input:focus-within {
+.ds-input:focus-within {
   border-color: color-mix(in srgb, var(--ck-green) 52%, var(--border-strong));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-soft) 72%, transparent);
 }
-.ad-search {
+.ds-search {
   border-color: transparent;
   background: var(--surface-hover);
 }
 
 /* navegação */
-.ad-sidebar {
+.ds-sidebar {
   border-right: 1px dashed var(--border);
 }
-.ad-sidebar-brand {
+.ds-sidebar-brand {
   border-bottom: 0;
 }
-.ad-sidebar-foot {
+.ds-sidebar-foot {
   border-top: 1px dashed var(--border);
 }
-.ad-sidebar-heading {
+.ds-sidebar-heading {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--text-tertiary);
   padding: 12px 12px 6px;
 }
-.ad-sidebar-item {
+.ds-sidebar-item {
   height: 44px;
   border-radius: 8px;
   font-weight: 500;
 }
-.ad-sidebar-item.is-active {
+.ds-sidebar-item.is-active {
   background: var(--primary-soft);
   color: var(--primary-text);
   font-weight: 500;
 }
-.vq-side .ad-sidebar-item.is-active .ad-tab-count {
+.vq-side .ds-sidebar-item.is-active .ds-tab-count {
   background: var(--ck-green);
   color: var(--ck-on-green);
 }
@@ -217,33 +217,33 @@ body {
   border-radius: 12px;
 }
 /* fundo sólido: o Safari deixa de pintar os ícones SVG dentro de barras fixas com backdrop-filter */
-.ad-topbar.vq-top {
+.ds-topbar.vq-top {
   background: var(--bg);
   border-bottom: 0;
 }
 body::before {
   background: var(--bg);
 }
-.ad-tabs-underline {
+.ds-tabs-underline {
   border-bottom: 1px solid var(--border);
 }
-.ad-tabs-underline .ad-tab.is-active {
+.ds-tabs-underline .ds-tab.is-active {
   box-shadow: inset 0 -2px 0 var(--ck-green);
   font-weight: 600;
 }
-.ad-tabs-pill .ad-tab.is-active {
+.ds-tabs-pill .ds-tab.is-active {
   background: var(--text);
   color: var(--surface);
 }
-.ad-tabs-segmented .ad-tab.is-active {
+.ds-tabs-segmented .ds-tab.is-active {
   font-weight: 600;
 }
-.ad-menu,
-.ad-modal,
+.ds-menu,
+.ds-modal,
 .drawer {
   border-radius: 16px;
 }
-.ad-modal-foot {
+.ds-modal-foot {
   background: transparent;
   border-top: 1px dashed var(--border);
 }
@@ -270,7 +270,7 @@ body::before {
 .balance-card::after {
   background: radial-gradient(closest-side, rgba(102, 232, 130, 0.25), transparent);
 }
-.balance-card .ad-btn-primary {
+.balance-card .ds-btn-primary {
   box-shadow: 0 0 24px -6px rgba(63, 201, 88, 0.6);
 }
 .plaque-medal {
@@ -391,14 +391,14 @@ body::before {
   background: var(--ck-green);
   box-shadow: 0 0 12px var(--ck-green);
 }
-.lp .ad-btn {
+.lp .ds-btn {
   border-radius: 100px;
 }
-.lp .ad-btn-secondary {
+.lp .ds-btn-secondary {
   background: var(--lp-surface);
   border-color: var(--lp-line);
 }
-.lp-trust .ad-icon {
+.lp-trust .ds-icon {
   color: var(--ck-green);
 }
 .lp-dash,
@@ -509,7 +509,7 @@ body::before {
   font-weight: 500;
   letter-spacing: -0.05em;
 }
-.lp-cta .ad-btn-inverse {
+.lp-cta .ds-btn-inverse {
   background: linear-gradient(var(--ck-green-hi), var(--ck-green));
   color: var(--ck-on-green);
 }

@@ -165,22 +165,22 @@ export function ConsoleLayout({ kind }: { kind: "seller" | "admin" }) {
     <div className="vq-shell">
       <div className={`vq-scrim ${side ? "is-open" : ""}`} onClick={() => setSide(false)} />
       <aside className={`vq-side ${admin ? "is-admin" : ""} ${side ? "is-open" : ""}`}>
-        <nav className="ad-sidebar">
-          <div className="ad-sidebar-brand">
+        <nav className="ds-sidebar">
+          <div className="ds-sidebar-brand">
             <Logo
               sub={admin ? "Backoffice" : "Área do produtor"}
               to={admin ? "/admin" : "/produtor"}
             />
           </div>
-          <div className="ad-sidebar-nav">
-            <div className="ad-sidebar-section">
-              <div className="ad-sidebar-heading">Navegação</div>
+          <div className="ds-sidebar-nav">
+            <div className="ds-sidebar-section">
+              <div className="ds-sidebar-heading">Navegação</div>
               {navigation.map(([to, label, icon]) => (
                 <NavLink
                   key={to}
                   to={to}
                   end={to === "/admin" || to === "/produtor"}
-                  className={({ isActive }) => `ad-sidebar-item ${isActive ? "is-active" : ""}`}
+                  className={({ isActive }) => `ds-sidebar-item ${isActive ? "is-active" : ""}`}
                 >
                   <Icon name={icon} size={18} />
                   <span>{label}</span>
@@ -188,18 +188,18 @@ export function ConsoleLayout({ kind }: { kind: "seller" | "admin" }) {
               ))}
             </div>
           </div>
-          <div className="ad-sidebar-foot">
+          <div className="ds-sidebar-foot">
             <div className="vq-account" ref={accountMenu}>
               {accountOpen && (
-                <div className="ad-menu vq-account-menu">
-                  <div className="ad-menu-header">
+                <div className="ds-menu vq-account-menu">
+                  <div className="ds-menu-header">
                     <strong>{session?.user.name}</strong>
                     <span>{session?.user.email}</span>
                   </div>
                   {!admin && (
                     <>
                       <Link
-                        className="ad-menu-item"
+                        className="ds-menu-item"
                         to="/aluno"
                         onClick={() => setAccountOpen(false)}
                       >
@@ -210,7 +210,7 @@ export function ConsoleLayout({ kind }: { kind: "seller" | "admin" }) {
                         </span>
                       </Link>
                       <Link
-                        className="ad-menu-item"
+                        className="ds-menu-item"
                         to="/produtor/conta"
                         onClick={() => setAccountOpen(false)}
                       >
@@ -220,10 +220,10 @@ export function ConsoleLayout({ kind }: { kind: "seller" | "admin" }) {
                           <small>Dados públicos do produtor</small>
                         </span>
                       </Link>
-                      <div className="ad-menu-sep" />
+                      <div className="ds-menu-sep" />
                     </>
                   )}
-                  <button type="button" className="ad-menu-item is-danger" onClick={logout}>
+                  <button type="button" className="ds-menu-item is-danger" onClick={logout}>
                     <Icon name="logout" size={17} />
                     <span>Terminar sessão</span>
                   </button>
@@ -231,36 +231,36 @@ export function ConsoleLayout({ kind }: { kind: "seller" | "admin" }) {
               )}
               <button
                 type="button"
-                className={`ad-userchip vq-account-trigger ${accountOpen ? "is-open" : ""}`}
+                className={`ds-userchip vq-account-trigger ${accountOpen ? "is-open" : ""}`}
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}
                 onClick={() => setAccountOpen((open) => !open)}
               >
                 <Avatar name={session?.user.name ?? "Utilizador"} />
-                <span className="ad-userchip-text">
-                  <span className="ad-userchip-name">{session?.user.name}</span>
-                  <span className="ad-userchip-role">
+                <span className="ds-userchip-text">
+                  <span className="ds-userchip-name">{session?.user.name}</span>
+                  <span className="ds-userchip-role">
                     {admin ? "Backoffice" : session?.user.business?.name}
                   </span>
                 </span>
-                <Icon name="down" size={15} className="ad-userchip-chev" />
+                <Icon name="down" size={15} className="ds-userchip-chev" />
               </button>
             </div>
           </div>
         </nav>
       </aside>
       <div className="vq-colmain">
-        <header className="ad-topbar vq-top">
-          <div className="ad-topbar-left">
+        <header className="ds-topbar vq-top">
+          <div className="ds-topbar-left">
             <IconBtn
               icon="menu"
               label="Abrir menu"
               className="vq-menubtn"
               onClick={() => setSide(true)}
             />
-            <span className="ad-topbar-title">{usePageTitle()}</span>
+            <span className="ds-topbar-title">{usePageTitle()}</span>
           </div>
-          <div className="ad-topbar-right">
+          <div className="ds-topbar-right">
             <NotificationBell
               audience={admin ? "backoffice" : "user"}
               area={admin ? "admin" : "seller"}
@@ -289,13 +289,13 @@ export function StudentLayout() {
       <header className="stu-top">
         <div className="lp-wrap">
           <Logo sub="As minhas compras" to="/aluno" />
-          <div className="ad-tabs ad-tabs-segmented">
-            <Link to="/aluno" className={`ad-tab ${productsActive ? "is-active" : ""}`}>
+          <div className="ds-tabs ds-tabs-segmented">
+            <Link to="/aluno" className={`ds-tab ${productsActive ? "is-active" : ""}`}>
               Produtos
             </Link>
             <NavLink
               to="/aluno/compras"
-              className={({ isActive }) => `ad-tab ${isActive ? "is-active" : ""}`}
+              className={({ isActive }) => `ds-tab ${isActive ? "is-active" : ""}`}
             >
               Compras
             </NavLink>
@@ -343,18 +343,18 @@ export function AreaSwitcher() {
   return (
     <div className="proto">
       {open && (
-        <div className="ad-menu">
-          <div className="ad-menu-header">Ambiente de desenvolvimento</div>
+        <div className="ds-menu">
+          <div className="ds-menu-header">Ambiente de desenvolvimento</div>
           {SKINS.map((item) => (
             <button
               key={item.id}
-              className={`ad-menu-item ${skin === item.id ? "is-current" : ""}`}
+              className={`ds-menu-item ${skin === item.id ? "is-current" : ""}`}
               onClick={() => setSkin(item.id)}
             >
               {item.label}
             </button>
           ))}
-          <button className="ad-menu-item" onClick={toggleTheme}>
+          <button className="ds-menu-item" onClick={toggleTheme}>
             Tema {isDark ? "claro" : "escuro"}
           </button>
         </div>

@@ -90,15 +90,15 @@ export default function Landing() {
           <div className="row" style={{ gap: 8 }}>
             <IconBtn icon={isDark ? "sun" : "moon"} label="Alternar tema" onClick={toggleTheme} />
             {session ? (
-              <Btn v="ghost" to="/aluno" className="lp-login">
+              <Btn v="ghost" to="/aluno" className="lp-wide">
                 As minhas compras
               </Btn>
             ) : (
-              <Btn v="ghost" to="/entrar" className="lp-login">
+              <Btn v="ghost" to="/entrar">
                 Entrar
               </Btn>
             )}
-            <Btn v="primary" to={sellerEntry}>
+            <Btn v="primary" to={sellerEntry} className="lp-wide">
               {session?.user.role === "seller" ? "Área do produtor" : "Começar a vender"}
             </Btn>
           </div>
@@ -119,14 +119,6 @@ export default function Landing() {
               produto, envie o conteúdo, submeta para revisão e partilhe o link quando estiver
               aprovado.
             </p>
-            <div className="lp-ctas">
-              <Btn v="primary" s="lg" to={sellerEntry} iconRight="arrow">
-                {session?.user.role === "seller" ? "Área do produtor" : "Começar a vender"}
-              </Btn>
-              <Btn s="lg" to={session ? "/aluno" : "/entrar"}>
-                {session ? "As minhas compras" : "Já tenho conta"}
-              </Btn>
-            </div>
             <div className="lp-trust">
               <span>
                 <Icon name="checkc" size={16} />
@@ -140,6 +132,14 @@ export default function Landing() {
                 <Icon name="checkc" size={16} />
                 Pagamentos pelo telemóvel
               </span>
+            </div>
+            <div className="lp-ctas">
+              <Btn v="primary" s="lg" to={sellerEntry} iconRight="arrow">
+                {session?.user.role === "seller" ? "Área do produtor" : "Começar a vender"}
+              </Btn>
+              <Btn s="lg" to={session ? "/aluno" : "/entrar"}>
+                {session ? "As minhas compras" : "Entrar"}
+              </Btn>
             </div>
           </div>
           <div className="lp-stage" aria-hidden="true">
@@ -269,7 +269,7 @@ export default function Landing() {
             </div>
             <div className="bcell inv w3">
               <span
-                className="ad-tile ad-tile-md"
+                className="ds-tile ds-tile-md"
                 style={{ background: "var(--inv-accent-soft)", color: "var(--inv-accent)" }}
               >
                 <Icon name="share" size={20} />
@@ -436,7 +436,7 @@ export default function Landing() {
               </div>
               <div className="range">
                 <div className="range-top">
-                  <label htmlFor="calc-price" className="ad-label">
+                  <label htmlFor="calc-price" className="ds-label">
                     Preço do produto
                   </label>
                   <b>{mt(price, 0)}</b>
@@ -453,7 +453,7 @@ export default function Landing() {
               </div>
               <div className="range">
                 <div className="range-top">
-                  <label htmlFor="calc-sales" className="ad-label">
+                  <label htmlFor="calc-sales" className="ds-label">
                     Vendas por mês
                   </label>
                   <b>{int(sales)}</b>
@@ -592,9 +592,6 @@ export default function Landing() {
               </li>
               <li>
                 <Link to="/aluno">Compradores</Link>
-              </li>
-              <li>
-                <Link to="/admin/entrar">Equipa</Link>
               </li>
             </ul>
           </div>

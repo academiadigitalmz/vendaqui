@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/skins.mjs && vite",
-    "build": "node scripts/skins.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/skins.mjs && node scripts/check-class-names.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "skins": "node scripts/skins.mjs",
