@@ -15,9 +15,11 @@ import {
   type CheckoutDraft,
 } from "@/lib/checkout-state";
 import { useApp } from "@/lib/app-state";
-import { mt } from "@/lib/format";
+import { money } from "@/lib/format";
 import { Icon } from "@/lib/icons";
-import { Alert, Avatar, Btn, ErrorState, Field, Input, Loading } from "@/components/ui";
+import { Alert, Avatar, Badge, Btn, ErrorState, Field, Input, Loading } from "@/components/ui";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductHero } from "@/components/ProductHero";
 
 const errorMessage = (e: unknown) =>
   e instanceof Error
@@ -177,6 +179,12 @@ function PurchaseForm({ slug }: { slug: string }) {
         </div>
       </header>
       <div className="co-wrap co-checkout">
+        <ProductHero
+          product={p.product}
+          offer={offer}
+          sellerName={p.sellerDisplayName}
+          coverUrl={p.coverUrl}
+        />
         <div className="co-grid co-purchase-grid">
           <form
             className="co-checkout-form"
@@ -297,7 +305,7 @@ function PurchaseForm({ slug }: { slug: string }) {
                 >
                   {draft
                     ? "Retomar pedido"
-                    : `Comprar agora · ${offer ? mt(offer.priceAmount) : "—"}`}
+                    : `Comprar agora · ${offer ? money(offer.priceAmount, offer.currency) : "—"}`}
                 </Btn>
               </div>
             )}
@@ -343,30 +351,15 @@ function PurchaseForm({ slug }: { slug: string }) {
           <div className="co-summary-stack">
             <aside className="co-box co-summary">
               <h2>Resumo da compra</h2>
-              <div className="co-product-summary">
-                {p.coverUrl ? (
-                  <img src={p.coverUrl} alt={`Capa de ${p.product.name}`} />
-                ) : (
-                  <div className="co-cover-placeholder">
-                    <Icon name={p.product.type === "course" ? "cap" : "file"} size={28} />
-                  </div>
-                )}
-                <div>
-                  <span>{p.product.type === "course" ? "Curso" : "Ebook"}</span>
-                  <h3>{p.product.name}</h3>
-                  <p>{p.sellerDisplayName}</p>
-                </div>
-              </div>
-              <p className="co-description">{p.product.description}</p>
               <div className="co-lines">
                 <div>
-                  <span>Produto</span>
-                  <b>{offer ? mt(offer.priceAmount) : "Indisponível"}</b>
+                  <span>{p.product.name}</span>
+                  <b>{offer ? money(offer.priceAmount, offer.currency) : "Indisponível"}</b>
                 </div>
               </div>
               <div className="co-total">
                 <span>Total</span>
-                <b>{offer ? mt(offer.priceAmount) : "—"}</b>
+                <b>{offer ? money(offer.priceAmount, offer.currency) : "—"}</b>
               </div>
             </aside>
             {p.product.guaranteeDays ? (
@@ -383,8 +376,47 @@ function PurchaseForm({ slug }: { slug: string }) {
             ) : null}
           </div>
         </div>
+        <RelatedProducts
+          current={p.product.slug}
+          type={p.product.type}
+          seller={p.sellerDisplayName}
+        />
       </div>
     </main>
+  );
+}
+
+/** Other published products of the same format, those of the same producer first. */
+function RelatedProducts({
+  current,
+  type,
+  seller,
+}: {
+  current: string;
+  type: string;
+  seller: string;
+}) {
+  const related = useQuery({
+    queryKey: ["public", "products", "related", type],
+    queryFn: () => api.catalog.products({ type, pageSize: 12 }),
+  });
+  const items = (related.data?.items ?? [])
+    .filter((item) => item.slug !== current)
+    .sort((a, b) => Number(b.sellerDisplayName === seller) - Number(a.sellerDisplayName === seller))
+    .slice(0, 3);
+  if (!items.length) return null;
+  return (
+    <section className="co-related" aria-labelledby="co-related-title">
+      <div className="co-related-head">
+        <h2 id="co-related-title">Também pode interessar-lhe</h2>
+        <Link to="/produtos">Ver todos os produtos</Link>
+      </div>
+      <div className="pgrid">
+        {items.map((item) => (
+          <ProductCard key={item.id} product={item} />
+        ))}
+      </div>
+    </section>
   );
 }
 function PaymentStatus({ purchase }: { purchase: PurchaseResult }) {
@@ -558,7 +590,7 @@ export function ThankYou() {
           </div>
           <div>
             <span>Total pago</span>
-            <strong>{mt(p.order.totalAmount)}</strong>
+            <strong>{money(p.order.totalAmount, p.order.currency)}</strong>
           </div>
         </div>
       </section>

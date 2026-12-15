@@ -15,6 +15,7 @@ import { HttpError } from "@/api/http";
 import { useApp } from "@/lib/app-state";
 import { int, mt } from "@/lib/format";
 import { Icon } from "@/lib/icons";
+import { hoursLeft, REVIEW_HOURS, reviewWindow } from "@/lib/review-policy";
 import {
   Alert,
   Avatar,
@@ -112,9 +113,12 @@ const storePayoutOperation = (ownerId: string, operation: PayoutOperation | null
   else sessionStorage.removeItem(payoutStorageKey(ownerId));
 };
 
+const setupSteps = ["Negócio", "Contactos", "Apresentação"] as const;
+
 export function SellerSetup() {
   const { session, signIn } = useApp();
   const navigate = useNavigate();
+  const [step, setStep] = useState(0);
   const [form, setForm] = useState<SellerProfileInput>({
     displayName: "",
     bio: "",
@@ -138,61 +142,92 @@ export function SellerSetup() {
         });
       navigate("/produtor/verificacao", { replace: true });
     },
+    onError: (error) => {
+      // Send the producer back to the step that holds the rejected field.
+      const field = error instanceof HttpError ? error.body.details?.field : undefined;
+      if (field === "supportEmail" || field === "whatsapp") setStep(1);
+      else if (field === "bio") setStep(2);
+      else if (field) setStep(0);
+    },
   });
   const set =
     (field: keyof SellerProfileInput) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setForm((current) => ({ ...current, [field]: event.target.value }));
+  const last = step === setupSteps.length - 1;
 
   return (
     <main className="lp-wrap stack" style={{ paddingBlock: 32 }}>
       <PageHead
         title="Configurar perfil de produtor"
-        desc="Complete os dados do seu negócio. Depois deste passo poderá enviar os documentos para verificação."
+        desc={`Passo ${step + 1} de ${setupSteps.length} · ${setupSteps[step]}. Depois deste passo poderá enviar os documentos para verificação.`}
       />
-      <Card title="Dados comerciais">
+      <ol className="product-wizard-steps" aria-label="Progresso da configuração do perfil">
+        {setupSteps.map((label, index) => (
+          <li
+            key={label}
+            className={index < step ? "is-done" : index === step ? "is-current" : ""}
+            aria-current={index === step ? "step" : undefined}
+          >
+            <span>{index + 1}</span>
+            <small>{label}</small>
+          </li>
+        ))}
+      </ol>
+      <Card title={["Dados do negócio", "Como o contactam", "Apresente-se aos compradores"][step]}>
         <form
           className="stack-sm"
           onSubmit={(event) => {
             event.preventDefault();
-            save.mutate();
+            if (last) save.mutate();
+            else setStep((current) => current + 1);
           }}
         >
-          <Field label="Nome público">
-            <Input value={form.displayName} onChange={set("displayName")} required />
-          </Field>
-          <Field label="Tipo">
-            <Select
-              value={form.businessType}
-              onChange={set("businessType")}
-              options={[
-                ["individual", "Pessoa singular"],
-                ["company", "Empresa"],
-              ]}
-            />
-          </Field>
-          {form.businessType === "company" && (
-            <Field label="Nome legal da empresa">
-              <Input value={form.businessName} onChange={set("businessName")} required />
+          {step === 0 && (
+            <>
+              <Field label="Nome público" req>
+                <Input value={form.displayName} onChange={set("displayName")} required />
+              </Field>
+              <Field label="Tipo">
+                <Select
+                  value={form.businessType}
+                  onChange={set("businessType")}
+                  options={[
+                    ["individual", "Pessoa singular"],
+                    ["company", "Empresa"],
+                  ]}
+                />
+              </Field>
+              {form.businessType === "company" && (
+                <Field label="Nome legal da empresa" req>
+                  <Input value={form.businessName} onChange={set("businessName")} required />
+                </Field>
+              )}
+              <Field label="NUIT" help="9 a 12 dígitos.">
+                <Input
+                  value={form.nuit}
+                  onChange={set("nuit")}
+                  inputMode="numeric"
+                  pattern="[0-9]{9,12}"
+                />
+              </Field>
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <Field label="Email de suporte">
+                <Input type="email" value={form.supportEmail} onChange={set("supportEmail")} />
+              </Field>
+              <Field label="WhatsApp" help="Formato internacional, por exemplo +258841234567.">
+                <Input value={form.whatsapp} onChange={set("whatsapp")} />
+              </Field>
+            </>
+          )}
+          {step === 2 && (
+            <Field label="Apresentação" help="Aparece na sua página pública de produtor.">
+              <Textarea rows={5} value={form.bio} onChange={set("bio")} />
             </Field>
           )}
-          <Field label="NUIT">
-            <Input
-              value={form.nuit}
-              onChange={set("nuit")}
-              inputMode="numeric"
-              pattern="[0-9]{9,12}"
-            />
-          </Field>
-          <Field label="Email de suporte">
-            <Input type="email" value={form.supportEmail} onChange={set("supportEmail")} />
-          </Field>
-          <Field label="WhatsApp" help="Formato internacional, por exemplo +258841234567.">
-            <Input value={form.whatsapp} onChange={set("whatsapp")} />
-          </Field>
-          <Field label="Apresentação">
-            <Textarea value={form.bio} onChange={set("bio")} />
-          </Field>
           {save.isError && (
             <Alert
               tone="danger"
@@ -200,9 +235,24 @@ export function SellerSetup() {
               text={errorText(save.error)}
             />
           )}
-          <Btn type="submit" v="primary" loading={save.isPending}>
-            Guardar e continuar
-          </Btn>
+          <div className="row-between">
+            {step > 0 ? (
+              <Btn
+                onClick={() => {
+                  save.reset();
+                  setStep((current) => current - 1);
+                }}
+                disabled={save.isPending}
+              >
+                Voltar
+              </Btn>
+            ) : (
+              <span />
+            )}
+            <Btn type="submit" v="primary" loading={save.isPending}>
+              {last ? "Guardar e continuar" : "Continuar"}
+            </Btn>
+          </div>
         </form>
       </Card>
     </main>
@@ -439,7 +489,7 @@ export function NewProduct() {
     );
 
   const create = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (submitForReview: boolean) => {
       if (form.type === "ebook" && !content) throw new Error("Seleccione o ficheiro do ebook.");
       let productId = draftId;
       if (!productId) {
@@ -515,8 +565,8 @@ export function NewProduct() {
           }
         }
       }
-      await api.seller.submitProduct(productId);
-      return productId;
+      if (submitForReview) await api.seller.submitProduct(productId);
+      return { productId, submitted: submitForReview };
     },
     onError: (error) => {
       if (!(error instanceof HttpError)) return;
@@ -531,7 +581,13 @@ export function NewProduct() {
       const targetStep = targetStepByField[error.body.details?.field ?? ""];
       if (targetStep !== undefined) setStep(targetStep);
     },
-    onSuccess: (productId) => navigate(`/produtor/produtos/${productId}`, { replace: true }),
+    onSuccess: ({ productId, submitted }) =>
+      navigate(
+        submitted
+          ? `/produtor/produtos/${productId}`
+          : `/produtor/produtos/${productId}/pre-visualizar`,
+        { replace: true },
+      ),
   });
   const set =
     (field: keyof ProductInput) =>
@@ -582,7 +638,7 @@ export function NewProduct() {
     setStepError("");
     setStep((current) => Math.max(0, current - 1));
   };
-  const submit = () => {
+  const submit = (submitForReview: boolean) => {
     for (let index = 1; index <= 3; index += 1) {
       const error = validateStep(index);
       if (error) {
@@ -592,7 +648,7 @@ export function NewProduct() {
       }
     }
     setStepError("");
-    create.mutate();
+    create.mutate(submitForReview);
   };
   const updateModule = (moduleKey: string, title: string) =>
     setCourseModules((current) =>
@@ -890,7 +946,7 @@ export function NewProduct() {
         <Alert
           tone="warning"
           title="O produto será enviado para análise"
-          text="A equipa verifica os detalhes e o conteúdo antes de o produto ficar disponível para venda."
+          text={`A equipa verifica os detalhes e o conteúdo antes de o produto ficar disponível para venda, em até ${reviewWindow("product")}.`}
         />
       </div>
     );
@@ -949,9 +1005,14 @@ export function NewProduct() {
                 Continuar
               </Btn>
             ) : (
-              <Btn v="primary" onClick={submit} loading={create.isPending}>
-                Criar e submeter para análise
-              </Btn>
+              <div className="row">
+                <Btn onClick={() => submit(false)} disabled={create.isPending}>
+                  Guardar e pré-visualizar
+                </Btn>
+                <Btn v="primary" onClick={() => submit(true)} loading={create.isPending}>
+                  Criar e submeter para análise
+                </Btn>
+              </div>
             )}
           </div>
         }
@@ -1109,6 +1170,9 @@ export function SellerProduct() {
         desc={value.description}
         actions={
           <div className="row">
+            <Btn to={`/produtor/produtos/${id}/pre-visualizar`} icon="eye">
+              Pré-visualizar
+            </Btn>
             {value.status === "draft" && (
               <Btn onClick={() => action.mutate("submit")} v="primary">
                 Submeter para análise
@@ -1125,6 +1189,16 @@ export function SellerProduct() {
           </div>
         }
       />
+      {value.status === "in_review" && (
+        <Alert
+          title="Produto em análise"
+          text={
+            hoursLeft(value.updatedAt, "product") < 0
+              ? `A análise já excedeu as ${reviewWindow("product")} previstas. Contacte o apoio se não tiver resposta em breve.`
+              : `A equipa responde em até ${reviewWindow("product")} depois da submissão. Acompanhe o estado nesta página.`
+          }
+        />
+      )}
       {action.isError && (
         <Alert
           tone="danger"
@@ -2085,17 +2159,17 @@ export function SellerVerification() {
   const statusCopy: Record<string, { title: string; text: string; tone: string }> = {
     draft: {
       title: "Prepare a documentação",
-      text: "Envie os documentos abaixo para iniciar a verificação do seu perfil comercial.",
+      text: `Envie os documentos abaixo para iniciar a verificação. A equipa responde em até ${reviewWindow("kyc")} depois do envio.`,
       tone: "neutral",
     },
     pending: {
       title: "Documentos recebidos",
-      text: "A submissão está na fila e será analisada pela nossa equipa.",
+      text: `A submissão está na fila. A equipa responde em até ${reviewWindow("kyc")} depois do envio.`,
       tone: "warning",
     },
     in_review: {
       title: "Verificação em análise",
-      text: "A nossa equipa está a validar os documentos enviados.",
+      text: `A nossa equipa está a validar os documentos. A resposta chega em até ${reviewWindow("kyc")} depois do envio.`,
       tone: "warning",
     },
     changes_requested: {
@@ -2149,6 +2223,19 @@ export function SellerVerification() {
             <div>
               <dt>Submetido</dt>
               <dd>{date(query.data.verification.submittedAt)}</dd>
+            </div>
+          )}
+          {query.data.verification.submittedAt && ["pending", "in_review"].includes(status) && (
+            <div>
+              <dt>Resposta até</dt>
+              <dd>
+                {date(
+                  new Date(
+                    new Date(query.data.verification.submittedAt).getTime() +
+                      REVIEW_HOURS.kyc * 3_600_000,
+                  ).toISOString(),
+                )}
+              </dd>
             </div>
           )}
           {query.data.verification.reviewedAt && (

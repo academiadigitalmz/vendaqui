@@ -46,6 +46,10 @@ const FAQ: [string, string][] = [
     "Não. O produtor pode iniciar o processo como pessoa singular; empresas submetem também os respectivos documentos comerciais.",
   ],
   [
+    "Quanto tempo demora a verificação?",
+    "A equipa responde à verificação do produtor em até 24 horas e à análise de cada produto em até 48 horas depois do envio.",
+  ],
+  [
     "Quando recebo o valor de uma venda?",
     "O saldo acompanha o ciclo real do pagamento e da liquidação. Valores pendentes não são apresentados como disponíveis.",
   ],
@@ -82,6 +86,7 @@ export default function Landing() {
         <div className="lp-wrap">
           <Logo />
           <div className="lp-links">
+            <Link to="/produtos">Produtos</Link>
             <a href="#funcionalidades">Funcionalidades</a>
             <a href="#pagamentos">Pagamentos</a>
             <a href="#taxas">Taxas</a>
@@ -573,6 +578,9 @@ export default function Landing() {
           <div>
             <h4>Produto</h4>
             <ul>
+              <li>
+                <Link to="/produtos">Produtos</Link>
+              </li>
               <li>
                 <a href="#funcionalidades">Funcionalidades</a>
               </li>

@@ -5,6 +5,15 @@ export function num(n: number, d = 2) {
   return (n < 0 ? "−" : "") + p.join(",");
 }
 export const mt = (n: number, d = 2) => num(n, d) + " MT";
+/** Formats an amount in the currency of its offer; MZN keeps the platform's "MT" style. */
+export function money(n: number, currency = "MZN", d = 2) {
+  if (currency === "MZN") return mt(n, d);
+  try {
+    return new Intl.NumberFormat("pt-MZ", { style: "currency", currency }).format(n);
+  } catch {
+    return `${num(n, d)} ${currency}`;
+  }
+}
 export const pct = (n: number, d = 1) => num(n, d) + "%";
 export const int = (n: number) => num(n, 0);
 export const short = (v: number) =>
