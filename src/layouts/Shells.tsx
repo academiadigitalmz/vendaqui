@@ -13,7 +13,7 @@ import { api } from "@/api/endpoints";
 import type { Role } from "@/api/types";
 import { Icon, Mark, type IconName } from "@/lib/icons";
 import { useApp, SKINS } from "@/lib/app-state";
-import { Avatar, Btn, ErrorState, IconBtn, Loading } from "@/components/ui";
+import { Alert, Avatar, Btn, ErrorState, IconBtn, Loading } from "@/components/ui";
 import { NotificationBell } from "@/components/Notifications";
 
 export function Logo({ sub, to = "/" }: { sub?: string; to?: string }) {
@@ -128,6 +128,23 @@ const ADMIN_NAV: NavItem[] = [
   ["/admin/kyc", "Verificação KYC", "idcard"],
   ["/admin/produtos", "Produtos em análise", "package"],
 ];
+
+/** Warns a producer whose account was suspended; the backend decides what stays available. */
+function SuspensionNotice() {
+  const profile = useQuery({
+    queryKey: ["seller", "profile"],
+    queryFn: api.seller.profile,
+    retry: false,
+  });
+  if (profile.data?.status !== "suspended") return null;
+  return (
+    <Alert
+      tone="danger"
+      title="Conta de produtor suspensa"
+      text="Os seus produtos deixaram de aparecer na loja e não são aceites novas vendas. Contacte o apoio para perceber o motivo e como reactivar a conta."
+    />
+  );
+}
 
 export function ConsoleLayout({ kind }: { kind: "seller" | "admin" }) {
   useDocumentTitle();
@@ -270,6 +287,7 @@ export function ConsoleLayout({ kind }: { kind: "seller" | "admin" }) {
         </header>
         <main className="vq-main">
           <div className="stack">
+            {!admin && <SuspensionNotice />}
             <Outlet />
           </div>
         </main>

@@ -127,6 +127,15 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
   defaultOffer?: Offer;
+  /** Present once the backend returns the cover on producer product responses. */
+  coverUrl?: string;
+}
+
+/** Entry of the public catalog list; the cover is present once the backend includes it. */
+export interface CatalogProduct extends Product {
+  sellerSlug: string;
+  sellerDisplayName: string;
+  coverUrl?: string;
 }
 
 export interface ProductDetails {
@@ -366,6 +375,13 @@ async function restoreBackofficeSession(): Promise<Session | null> {
 export const api = {
   catalog: {
     categories: () => get<Category[]>("/public/categories"),
+    products: (params: {
+      q?: string;
+      category?: string;
+      type?: string;
+      page?: number;
+      pageSize?: number;
+    }) => get<Page<CatalogProduct>>("/public/products", params),
   },
 
   auth: {

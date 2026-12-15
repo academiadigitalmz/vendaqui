@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type PayoutRequest } from "@/api/endpoints";
 import { HttpError } from "@/api/http";
-import { date, mt } from "@/lib/format";
+import { date, int, mt } from "@/lib/format";
 import { useApp } from "@/lib/app-state";
 import { AreaChart } from "@/components/chart";
 import { Drawer } from "@/components/overlay";
+import { ReviewDeadline } from "@/components/ReviewDeadline";
 import {
   Alert,
   Btn,
@@ -314,6 +315,13 @@ export function Kyc() {
               },
               { label: "Estado", render: (item) => <Status s={item.status} /> },
               {
+                label: "Prazo (24 h)",
+                render: (item) =>
+                  ["pending", "in_review"].includes(item.status) ? (
+                    <ReviewDeadline submittedAt={item.submittedAt} kind="kyc" />
+                  ) : null,
+              },
+              {
                 label: "Acção",
                 render: (item) =>
                   item.status === "pending" ? (
@@ -565,6 +573,13 @@ export function Moderation() {
                 render: (item) => <span className="mono faint">{item.productId}</span>,
               },
               { label: "Estado", render: (item) => <Status s={item.status} /> },
+              {
+                label: "Prazo (48 h)",
+                render: (item) =>
+                  item.status === "pending" ? (
+                    <ReviewDeadline submittedAt={item.submittedAt} kind="product" />
+                  ) : null,
+              },
               {
                 label: "Acção",
                 render: (item) => (
@@ -926,6 +941,9 @@ function CourseReview({
 export function Orders() {
   const [status, setStatus] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
+  const [product, setProduct] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const query = useQuery({
     queryKey: ["backoffice", "orders", status, orderNumber],
     queryFn: () => api.backoffice.orders(status, orderNumber),
@@ -933,6 +951,19 @@ export function Orders() {
   });
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorState error={query.error} />;
+  // The API filters by status and order number only; date and product filters apply to the loaded page.
+  const needle = product.trim().toLowerCase();
+  const rows = query.data.items.filter((order) => {
+    const day = order.createdAt.slice(0, 10);
+    return (
+      (!from || day >= from) &&
+      (!to || day <= to) &&
+      (!needle ||
+        (order.items ?? []).some((item) => item.productName.toLowerCase().includes(needle)))
+    );
+  });
+  const paid = rows.filter((order) => order.status === "paid");
+  const paidTotal = paid.reduce((sum, order) => sum + order.totalAmount, 0);
   return (
     <>
       <PageHead
@@ -961,13 +992,45 @@ export function Orders() {
             ["cancelled", "Cancelada"],
           ]}
         />
+        <Input
+          icon="search"
+          placeholder="Nome do produto"
+          value={product}
+          onChange={(event) => setProduct(event.target.value)}
+          aria-label="Procurar por produto"
+        />
+        <Input
+          type="date"
+          value={from}
+          max={to || undefined}
+          onChange={(event) => setFrom(event.target.value)}
+          aria-label="Data inicial"
+        />
+        <Input
+          type="date"
+          value={to}
+          min={from || undefined}
+          onChange={(event) => setTo(event.target.value)}
+          aria-label="Data final"
+        />
         <span className="ds-filterbar-count">
-          {query.data.total} encomenda{query.data.total === 1 ? "" : "s"}
+          {rows.length} encomenda{rows.length === 1 ? "" : "s"}
         </span>
       </div>
+      <div className="g3">
+        <Kpi label="Encomendas" value={int(rows.length)} />
+        <Kpi label="Pagas" value={int(paid.length)} />
+        <Kpi label="Total pago" value={mt(paidTotal)} />
+      </div>
+      {query.data.total > query.data.items.length && (
+        <Alert
+          title="Lista parcial"
+          text={`A mostrar as ${query.data.items.length} encomendas mais recentes de ${query.data.total}. Os filtros de data e produto aplicam-se a estas.`}
+        />
+      )}
       <Card flush>
-        {query.data.items.length ? (
-          <OrdersTable rows={query.data.items} />
+        {rows.length ? (
+          <OrdersTable rows={rows} />
         ) : (
           <Empty
             icon="receipt"

@@ -11,6 +11,8 @@ import {
 import Landing from "@/pages/public/Landing";
 import Purchase, { ThankYou } from "@/pages/public/Purchase";
 import PurchasedContent from "@/pages/public/PurchasedContent";
+import Marketplace from "@/pages/public/Marketplace";
+import ProductPreview from "@/pages/seller/ProductPreview";
 import { AdminLogin, Login, Register } from "@/pages/public/Auth";
 import { Library, Purchases } from "@/pages/student/Student";
 import {
@@ -48,6 +50,7 @@ export const router = createBrowserRouter(
           element: <PublicLayout />,
           children: [
             { path: "/", element: <Landing />, ...title("") },
+            { path: "/produtos", element: <Marketplace />, ...title("Produtos") },
             { path: "/checkout/:slug", element: <Purchase />, ...title("Checkout") },
             { path: "/obrigado/:orderId", element: <ThankYou />, ...title("Compra") },
             { path: "/entrar", element: <Login />, ...title("Entrar") },
@@ -103,6 +106,11 @@ export const router = createBrowserRouter(
             { path: "produtos", element: <SellerProducts />, ...title("Produtos") },
             { path: "produtos/novo", element: <NewProduct />, ...title("Novo produto") },
             { path: "produtos/:id", element: <SellerProduct />, ...title("Produto") },
+            {
+              path: "produtos/:id/pre-visualizar",
+              element: <ProductPreview />,
+              ...title("Pré-visualização"),
+            },
             { path: "vendas", element: <SellerOrders />, ...title("Vendas") },
             { path: "verificacao", element: <SellerVerification />, ...title("Verificação") },
             { path: "financeiro", element: <SellerFinance />, ...title("Financeiro") },

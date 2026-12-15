@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:checkout": "node scripts/check-checkout.mjs",
-    "test:account": "node scripts/check-account.mjs"
+    "test:account": "node scripts/check-account.mjs",
+    "test:marketplace": "node scripts/check-marketplace.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.59.20",
